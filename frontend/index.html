@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Public Speaking Coach</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="logo">🗣️</div>
+      <h1>AI Public Speaking Coach</h1>
+    </div>
+    <nav>
+      <button type="button" class="tab-btn active" data-tab="home">Home</button>
+      <button type="button" class="tab-btn" data-tab="game1">Rapid Fire</button>
+      <button type="button" class="tab-btn" data-tab="game2">The Conductor</button>
+      <button type="button" class="tab-btn" data-tab="game3">Triple Step</button>
+      <button type="button" class="tab-btn" data-tab="dashboard">Dashboard</button>
+      <button type="button" id="themeToggle" title="Toggle theme">🌙</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="tab active">
+      <div class="card gradient">
+        <h2>Welcome</h2>
+        <p>Sharpen improvisation, energy control, and integration under pressure with AI-powered coaching.</p>
+
+        <!-- Coach avatar -->
+        <div class="avatar-wrap card inset">
+          <h3>Coach</h3>
+          <div id="coachAvatar" class="avatar" data-state="idle" data-energy="5">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" class="av-face"/>
+              <circle cx="42" cy="50" r="6" class="av-eye"/>
+              <circle cx="78" cy="50" r="6" class="av-eye"/>
+              <path d="M40,80 Q60,95 80,80" class="av-mouth"/>
+              <circle cx="60" cy="60" r="54" class="av-ring"/>
+            </svg>
+            <div class="av-bubble">Hi! I’ll react as you speak.</div>
+          </div>
+        </div>
+
+        <div class="grid two">
+          <div class="card inset">
+            <h3>Profile</h3>
+            <div class="row">
+              <label>Name</label>
+              <input id="playerName" placeholder="Your name..." />
+            </div>
+            <div class="row">
+              <label>Language</label>
+              <select id="langSelect">
+                <option value="en-US">English (US)</option>
+                <option value="en-GB">English (UK)</option>
+                <option value="en-IN" selected>English (India)</option>
+              </select>
+            </div>
+            <button type="button" id="saveProfile">Save Profile</button>
+          </div>
+          <div class="card inset">
+            <h3>Backend</h3>
+            <p>Default: <code>http://localhost:8000</code></p>
+            <div class="row">
+              <input id="backendUrl" placeholder="http://localhost:8000"/>
+            </div>
+            <button type="button" id="saveBackend">Save Backend URL</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid three">
+        <div class="card hoverable">
+          <h3>Rapid Fire</h3>
+          <p>Create instant analogies. AI judges flow, timing & energy.</p>
+          <button type="button" class="go-btn" data-tab="game1">Play</button>
+        </div>
+        <div class="card hoverable">
+          <h3>The Conductor</h3>
+          <p>Match target energy bands with real-time feedback.</p>
+          <button type="button" class="go-btn" data-tab="game2">Play</button>
+        </div>
+        <div class="card hoverable">
+          <h3>Triple Step</h3>
+          <p>We drop random words—integrate them while staying on-topic.</p>
+          <button type="button" class="go-btn" data-tab="game3">Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game 1 -->
+    <section id="game1" class="tab">
+      <div class="card">
+        <h2>Rapid Fire Analogies</h2>
+        <p class="muted">Complete each analogy instantly. Don’t think—just speak!</p>
+        <div class="row wrap">
+          <label>Round size</label><input id="g1Count" type="number" min="5" max="50" value="10"/>
+          <label>Seconds per prompt</label><input id="g1Seconds" type="number" min="2" max="8" value="5"/>
+          <button type="button" id="g1Start">Ready</button>
+          <button type="button" id="g1Stop" class="ghost">Stop</button>
+          <button type="button" id="g1GenPrompts" class="secondary">AI Prompts</button>
+        </div>
+
+        <div class="hud">
+          <div class="prompt" id="g1Prompt">—</div>
+          <div class="pill">🔢 <span id="g1Prog">0/0</span></div>
+
+        <div class="countdown">
+            <svg viewBox="0 0 36 36" class="circular">
+              <path class="bg" d="M18 2a16 16 0 1 1 0 32 16 16 0 1 1 0-32"/>
+              <path id="g1Arc" class="arc" stroke-dasharray="0,100" d="M18 2a16 16 0 1 1 0 32 16 16 0 1 1 0-32"/>
+              <text x="18" y="21" class="label" id="g1Timer">0.0</text>
+            </svg>
+          </div>
+
+          <div class="mic" id="g1Mic">🎙️</div>
+        </div>
+        <div id="g1Flash"></div>
+      </div>
+
+      <div class="card" id="g1Summary" hidden>
+        <h3>Post-Round Feedback</h3>
+        <div id="g1Stats" class="stats"></div>
+        <div class="split">
+          <div>
+            <h4>Audio Highlights</h4>
+            <div id="g1BestClip"></div>
+            <div id="g1WorstClip"></div>
+            <div id="g1Stuck"></div>
+          </div>
+          <div>
+            <h4>AI Coaching</h4>
+            <div id="g1Tips" class="tips"></div>
+            <div id="g1AI" class="ai"></div>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" id="g1Retry">Try Again</button>
+          <button type="button" class="go-btn" data-tab="game1">Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game 2 -->
+    <section id="game2" class="tab">
+      <div class="card">
+        <h2>The Conductor</h2>
+        <p class="muted">Match the target energy instantly. BREATHE when asked.</p>
+        <div class="row wrap">
+          <label>Topic</label><input id="g2Topic" value="If money didn't exist..." />
+          <label>Duration (min)</label><input id="g2Minutes" type="number" min="1" max="10" value="2"/>
+          <label>Energy changes</label><input id="g2Changes" type="number" min="3" max="20" value="6"/>
+          <button type="button" id="g2Start">Start Speaking</button>
+          <button type="button" id="g2Stop" class="ghost">Stop</button>
+        </div>
+
+        <div class="hud">
+          <div class="prompt" id="g2TopicLive">—</div>
+          <div class="pill">🎚️ Target <span id="g2Energy">—</span> <span id="g2Mood" class="badge"></span></div>
+          <div class="meter"><div id="g2MeterBar"></div></div>
+          <div class="pill">⏱ <span id="g2TimeLeft">00:00</span></div>
+        </div>
+        <div class="breathe" id="g2Breathe" hidden>🫁 BREATHE</div>
+      </div>
+
+      <div class="card" id="g2Summary" hidden>
+        <h3>Session Summary</h3>
+        <div id="g2Stats" class="stats"></div>
+        <canvas id="g2Chart" height="110"></canvas>
+        <div class="split">
+          <div>
+            <h4>AI Coaching</h4>
+            <div id="g2Tips" class="tips"></div>
+            <div id="g2AI" class="ai"></div>
+          </div>
+          <div>
+            <h4>Adaptive Difficulty</h4>
+            <div id="g2Next"></div>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" id="g2Retry">Try Again</button>
+          <button type="button" class="go-btn" data-tab="game2">Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game 3 -->
+    <section id="game3" class="tab">
+      <div class="card">
+        <h2>Triple Step</h2>
+        <p class="muted">Integrate random words while keeping your throughline.</p>
+        <div class="row wrap">
+          <label>Main Topic</label><input id="g3Topic" value="Innovation in technology"/>
+          <label>Words</label><input id="g3Words" value="pumpkin,nostalgia,algorithm,river,deadline,gratitude"/>
+          <button type="button" id="g3Gen" class="secondary">AI Words</button>
+        </div>
+        <div class="row wrap">
+          <label>Minutes</label><input id="g3Minutes" type="number" min="1" max="10" value="2"/>
+          <label>Word drop (sec)</label><input id="g3Drop" type="number" min="10" max="60" value="25"/>
+          <button type="button" id="g3Start">Start</button>
+          <button type="button" id="g3Stop" class="ghost">Stop</button>
+        </div>
+        <div class="hud">
+          <div class="prompt" id="g3TopicLive">—</div>
+          <div class="word-drop" id="g3Word">—</div>
+          <div class="pill">✅ Integrated: <span id="g3Count">0</span></div>
+          <div class="pill">⏱ <span id="g3TimeLeft">00:00</span></div>
+        </div>
+
+        <div class="card inset">
+          <h4>Word Panel</h4>
+          <div id="g3WordList" class="word-panel"></div>
+        </div>
+      </div>
+
+      <div class="card" id="g3Summary" hidden>
+        <h3>Session Summary</h3>
+        <div id="g3Stats" class="stats"></div>
+
+        <!-- NEW: Best Integrations audio -->
+        <div class="card inset">
+          <h4>Best Integrations</h4>
+          <div id="g3Clips"></div>
+        </div>
+
+        <div class="split">
+          <div>
+            <h4>AI Coaching</h4>
+            <div id="g3Tips" class="tips"></div>
+            <div id="g3AI" class="ai"></div>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" id="g3Retry">Try Again</button>
+          <button type="button" class="go-btn" data-tab="game3">Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="dashboard" class="tab">
+      <div class="card">
+        <h2>Dashboard</h2>
+        <canvas id="dashChart" height="120"></canvas>
+        <div class="row">
+          <button type="button" id="refreshHistory">Refresh</button>
+          <button type="button" id="exportData" class="secondary">Export</button>
+          <button type="button" id="clearData" class="ghost">Clear</button>
+        </div>
+        <div id="history"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Built with ❤️ for better speaking.</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
